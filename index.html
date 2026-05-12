@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validação de Certificado | SHTR</title>
+  <meta name="description" content="Página oficial para validação de certificados SHTR." />
+  <style>
+    :root {
+      --bg: #070707;
+      --panel: rgba(12, 12, 12, 0.92);
+      --panel-soft: rgba(20, 20, 20, 0.88);
+      --gold: #d6a536;
+      --gold-light: #ffe08a;
+      --text: #f5f5f5;
+      --muted: #b9b9b9;
+      --danger: #ff5b5b;
+      --success: #27d17f;
+      --line: rgba(214, 165, 54, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(214, 165, 54, 0.16), transparent 28%),
+        radial-gradient(circle at bottom left, rgba(214, 165, 54, 0.09), transparent 30%),
+        linear-gradient(135deg, #020202 0%, #0a0a0a 48%, #111 100%);
+      min-height: 100vh;
+    }
+
+    .page {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: radial-gradient(circle at center, black, transparent 78%);
+      pointer-events: none;
+    }
+
+    .card {
+      width: min(960px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.72);
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(90deg, rgba(214,165,54,0.18), rgba(255,255,255,0.02), rgba(214,165,54,0.12));
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-mark {
+      width: 66px;
+      height: 66px;
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      color: var(--gold-light);
+      font-weight: 900;
+      font-size: 20px;
+      letter-spacing: 1px;
+      box-shadow: inset 0 0 24px rgba(214,165,54,0.18);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(26px, 5vw, 54px);
+      line-height: 0.95;
+      letter-spacing: 2px;
+      color: var(--gold-light);
+      text-shadow: 0 2px 14px rgba(214,165,54,0.22);
+    }
+
+    .brand p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .official {
+      text-align: right;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .official a {
+      color: var(--gold-light);
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .content {
+      padding: 34px 24px 28px;
+    }
+
+    .status-box {
+      background: var(--panel-soft);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(39,209,127,0.45);
+      background: rgba(39,209,127,0.08);
+      color: var(--success);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .badge.invalid {
+      border-color: rgba(255,91,91,0.45);
+      background: rgba(255,91,91,0.08);
+      color: var(--danger);
+    }
+
+    .student-name {
+      margin: 18px 0 6px;
+      font-size: clamp(28px, 5vw, 56px);
+      color: var(--gold-light);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .field {
+      border: 1px solid rgba(214,165,54,0.22);
+      background: rgba(255,255,255,0.035);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .field span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 8px;
+    }
+
+    .field strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.35;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 26px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 46px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 800;
+      background: rgba(255,255,255,0.045);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .button:hover { transform: translateY(-2px); background: rgba(255,255,255,0.08); }
+
+    .button.gold {
+      background: linear-gradient(135deg, #9d6f13, #d6a536, #ffe08a);
+      color: #111;
+      border: none;
+    }
+
+    .search-box {
+      margin-top: 28px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.06);
+      color: var(--text);
+      padding: 0 16px;
+      outline: none;
+      font-size: 15px;
+    }
+
+    input::placeholder { color: #777; }
+
+    .footer {
+      padding: 18px 24px 24px;
+      color: #888;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 720px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .official { text-align: left; }
+      .grid { grid-template-columns: 1fr; }
+      .search-box { flex-direction: column; }
+      .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="card">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo-mark">SHTR</div>
+          <div>
+            <h1>SHTR</h1>
+            <p>Validação oficial de certificado</p>
+          </div>
+        </div>
+        <div class="official">
+          <strong>SHTR Instituto de Formação e Aperfeiçoamento de Vigilantes</strong><br />
+          <a href="https://www.shtrvigilantesbraganca.com.br/" target="_blank" rel="noopener">Site oficial</a>
+        </div>
+      </header>
+
+      <div class="content">
+        <div id="loading" class="status-box">
+          <div class="badge">Consultando certificado...</div>
+          <p class="subtitle" style="margin-top: 16px;">Aguarde enquanto validamos as informações.</p>
+        </div>
+
+        <div id="validBox" class="status-box hidden">
+          <div class="badge">✓ Certificado válido</div>
+          <h2 class="student-name" id="nomeAluno">Nome do Aluno</h2>
+          <p class="subtitle">Este certificado foi localizado na base oficial da SHTR.</p>
+
+          <div class="grid">
+            <div class="field"><span>Curso</span><strong id="curso">-</strong></div>
+            <div class="field"><span>Carga horária</span><strong id="cargaHoraria">-</strong></div>
+            <div class="field"><span>Status</span><strong id="status">APROVADO</strong></div>
+            <div class="field"><span>Número do certificado</span><strong id="certificadoId">-</strong></div>
+            <div class="field"><span>Instituto</span><strong id="instituto">SHTR Instituto de Formação e Aperfeiçoamento de Vigilantes</strong></div>
+            <div class="field"><span>Data de emissão</span><strong id="dataEmissao">-</strong></div>
+          </div>
+        </div>
+
+        <div id="invalidBox" class="status-box hidden">
+          <div class="badge invalid">✕ Certificado não localizado</div>
+          <h2 class="student-name">Verificação não confirmada</h2>
+          <p class="subtitle">Confira o número informado ou entre em contato com a SHTR.</p>
+        </div>
+
+        <div class="actions">
+          <a class="button gold" id="whatsappBtn" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a>
+          <a class="button" href="https://www.shtrvigilantesbraganca.com.br/" target="_blank" rel="noopener">Acessar site oficial</a>
+        </div>
+
+        <form class="search-box" id="searchForm">
+          <input id="searchInput" type="text" placeholder="Digite o número do certificado" />
+          <button class="button gold" type="submit">Validar</button>
+        </form>
+      </div>
+
+      <footer class="footer">
+        Esta página confirma apenas certificados registrados na base oficial da SHTR. Em caso de dúvida, entre em contato pelos canais oficiais.
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    /*
+      CONFIGURAÇÃO IMPORTANTE
+      1) Publique sua planilha do Google Sheets na web como CSV.
+      2) Copie o link CSV e cole abaixo em SHEET_CSV_URL.
+
+      Sua planilha precisa ter estas colunas na primeira linha:
+      id,nome,curso,carga_horaria,status,instituto,data_emissao
+
+      Exemplo de ID no QR Code:
+      https://seunome.github.io/validar/?id=SHTR-DRN-05052024-001
+    */
+
+    const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRHoSuSycOdgpqKT4EGfRnsfyEMugkK9rfkcvqarNCfwhlFLkOxc7mbozfhJ55cq3xGkJYSBf-fL8P4/pubhtml?gid=0&single=true";
+    const WHATSAPP_NUMBER = "+551152414040";
+
+    // Certificado de exemplo. Pode apagar depois que conectar o Google Sheets.
+    const CERTIFICADOS_EXEMPLO = [
+      {
+        id: "SHTR-DRN-05052024-001",
+        nome: "NOME DO ALUNO",
+        curso: "Operação de Drones Aplicada à Segurança Privada",
+        carga_horaria: "8 horas",
+        status: "APROVADO",
+        instituto: "SHTR Instituto de Formação e Aperfeiçoamento de Vigilantes",
+        data_emissao: "00 de Maio de 2024"
+      }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const idParam = params.get("id") || "";
+
+    const loading = document.getElementById("loading");
+    const validBox = document.getElementById("validBox");
+    const invalidBox = document.getElementById("invalidBox");
+    const searchInput = document.getElementById("searchInput");
+    const whatsappBtn = document.getElementById("whatsappBtn");
+
+    searchInput.value = idParam;
+
+    function normalize(value) {
+      return String(value || "").trim().toUpperCase();
+    }
+
+    function parseCSV(text) {
+      const rows = text.trim().split(/\r?\n/).map(row => {
+        const values = [];
+        let current = "";
+        let insideQuotes = false;
+
+        for (let i = 0; i < row.length; i++) {
+          const char = row[i];
+          const next = row[i + 1];
+
+          if (char === '"' && next === '"') {
+            current += '"';
+            i++;
+          } else if (char === '"') {
+            insideQuotes = !insideQuotes;
+          } else if (char === "," && !insideQuotes) {
+            values.push(current);
+            current = "";
+          } else {
+            current += char;
+          }
+        }
+        values.push(current);
+        return values.map(v => v.trim());
+      });
+
+      const headers = rows.shift().map(h => h.trim());
+      return rows.map(row => {
+        const item = {};
+        headers.forEach((header, index) => item[header] = row[index] || "");
+        return item;
+      });
+    }
+
+    async function carregarCertificados() {
+      if (!SHEET_CSV_URL || SHEET_CSV_URL.includes("COLE_AQUI")) {
+        return CERTIFICADOS_EXEMPLO;
+      }
+
+      const response = await fetch(SHEET_CSV_URL);
+      if (!response.ok) throw new Error("Não foi possível carregar a planilha.");
+      const csv = await response.text();
+      return parseCSV(csv);
+    }
+
+    function preencherDados(cert) {
+      document.getElementById("nomeAluno").textContent = cert.nome || "Nome não informado";
+      document.getElementById("curso").textContent = cert.curso || "-";
+      document.getElementById("cargaHoraria").textContent = cert.carga_horaria || "-";
+      document.getElementById("status").textContent = cert.status || "APROVADO";
+      document.getElementById("certificadoId").textContent = cert.id || "-";
+      document.getElementById("instituto").textContent = cert.instituto || "SHTR Instituto de Formação e Aperfeiçoamento de Vigilantes";
+      document.getElementById("dataEmissao").textContent = cert.data_emissao || "-";
+
+      const msg = encodeURIComponent(`Olá, gostaria de confirmar o certificado ${cert.id || ""}.`);
+      whatsappBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+    }
+
+    async function validar(id) {
+      loading.classList.remove("hidden");
+      validBox.classList.add("hidden");
+      invalidBox.classList.add("hidden");
+
+      try {
+        const certificados = await carregarCertificados();
+        const cert = certificados.find(item => normalize(item.id) === normalize(id));
+
+        loading.classList.add("hidden");
+
+        if (cert && normalize(cert.status) !== "INVALIDO" && normalize(cert.status) !== "CANCELADO") {
+          preencherDados(cert);
+          validBox.classList.remove("hidden");
+        } else {
+          const msg = encodeURIComponent(`Olá, não consegui validar o certificado ${id || ""}. Pode me ajudar?`);
+          whatsappBtn.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+          invalidBox.classList.remove("hidden");
+        }
+      } catch (error) {
+        loading.classList.add("hidden");
+        invalidBox.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("searchForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+      const id = searchInput.value.trim();
+      if (!id) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set("id", id);
+      window.history.replaceState({}, "", url.toString());
+      validar(id);
+    });
+
+    if (idParam) {
+      validar(idParam);
+    } else {
+      loading.classList.add("hidden");
+      invalidBox.classList.remove("hidden");
+    }
+  </script>
+</body>
+</html>
